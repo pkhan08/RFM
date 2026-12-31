@@ -8,8 +8,8 @@ Thank you for considering contributing to **RFM Analysis Dashboard**! We welcome
 - Click the **Fork** button on the repository’s GitHub page.
 - Clone the repository to your local machine:
   ```bash
-  git clone https://github.com/SUGAM-ARORA/RFM-Analysis-Dashboard.git
-  cd RFM-Analysis-Dashboard
+  git clone https://github.com/pkhan08/RFM.git
+  cd RFM
   ```
 
 ### 2️⃣ Create a Branch
