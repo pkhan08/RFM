@@ -1,25 +1,26 @@
 # RFM Intelligence Dashboard
 
-A refreshed customer analytics application built with Streamlit. It transforms transaction-level CSV data into Recency, Frequency and Monetary (RFM) scores, business segments, revenue analysis and exploratory K-Means clusters.
+A Streamlit customer analytics dashboard for Recency, Frequency and Monetary (RFM) scoring, customer segmentation, revenue analysis and exploratory K-Means clustering.
 
 ## Features
 
 - Executive KPIs and monthly revenue overview
-- RFM scoring (1–5) and customer segments
+- RFM scoring (1–5) and rule-based customer segments
 - Customer search, profiles and downloadable RFM reports
 - Revenue analysis by month, product and location
-- Optional K-Means customer clustering with scaled features
+- K-Means clustering using scaled RFM features
 - CSV upload, validation, cleaning and data-quality inspection
-- CSV exports for RFM results, clusters and cleaned transactions
-- Dark responsive dashboard layout
+- CSV exports and responsive dark dashboard
 
-## Project structure
+## Repository layout
+
+The deployable Streamlit application is at the repository root:
 
 ```text
-RFM-Modernized/
+.
 ├── app.py
 ├── requirements.txt
-├── README.md
+├── .python-version
 ├── data/
 │   └── rfm_data.csv
 ├── rfm_app/
@@ -29,29 +30,33 @@ RFM-Modernized/
     └── test_analytics.py
 ```
 
-## Requirements
-
-- Python 3.10 or newer
-- pip
+The older `RFM-Modernized/RFM-Modernized/` directory is retained as the original project copy. Render should deploy the root-level app, not that nested directory.
 
 ## Run locally
 
-```bash
-# Windows PowerShell
+```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-
-# macOS / Linux
-python3 -m venv .venv
-source .venv/bin/activate
-
-# Install and launch
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local URL printed by Streamlit (normally http://localhost:8501).
+Open the URL printed by Streamlit (normally http://localhost:8501).
+
+## Deploy on Render
+
+Create a **Web Service** connected to this repository and configure:
+
+| Setting | Value |
+|---|---|
+| Branch | `main` |
+| Root Directory | leave blank (repository root) |
+| Runtime | Python |
+| Build Command | `pip install -r requirements.txt` |
+| Start Command | `streamlit run app.py --server.address 0.0.0.0 --server.port $PORT` |
+
+The `.python-version` file pins Python to 3.11.11. Do not use `gunicorn app:app`: this is a Streamlit application, not a Flask/Django WSGI application.
 
 ## CSV format
 
@@ -61,7 +66,7 @@ Required columns (case/spacing variations are normalized):
 |---|---|
 | `CustomerID` | Customer identifier |
 | `PurchaseDate` | Transaction date |
-| `TransactionAmount` | Transaction value; non-negative numeric value |
+| `TransactionAmount` | Non-negative transaction value |
 | `OrderID` | Order identifier |
 
 Optional columns: `ProductInformation`, `Location`. Missing optional columns are filled with `Unknown`.
@@ -71,17 +76,17 @@ Optional columns: `ProductInformation`, `Location`. Missing optional columns are
 - **Recency:** days since the customer's latest purchase, measured relative to one day after the latest transaction in the selected data.
 - **Frequency:** number of distinct orders.
 - **Monetary:** sum of transaction amounts.
-- Scores are assigned from 1 to 5 using quintile ranking. Recency is reverse-scored, so more recent customers receive higher R scores.
+- Scores are assigned from 1 to 5 using percentile ranks. Recency is reverse-scored, so more recent customers receive higher R scores.
 - Business segments are rule-based labels; K-Means clusters are separate exploratory groups.
 
-The sample data is illustrative. Replace it with your own properly formatted transaction export for business use. Currency is displayed with `$` as a presentation default; change the symbol in `app.py` if your source data uses another currency.
+The sample data is illustrative. Replace it with validated transaction exports for business use. Currency is displayed with `$` as a presentation default; change the symbol in `app.py` if your data uses another currency.
 
 ## Tests
 
-```bash
+```powershell
 pytest -q
 ```
 
 ## Notes
 
-This dashboard is an analytics aid, not a substitute for validating source transaction data or reviewing marketing decisions. Prophet and other unused dependencies from the older project have been removed to keep installation leaner.
+This dashboard is an analytics aid, not a substitute for validating source transaction data or reviewing marketing decisions.
